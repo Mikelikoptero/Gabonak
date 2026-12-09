@@ -1719,6 +1719,11 @@ saveBtn.addEventListener("click", ()=>{
   localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
   renderVoters();
   showToast("Votación guardada");
+
+  // ⏱️ Tras 2 segundos, volver automáticamente a la pantalla principal
+  setTimeout(() => {
+    history.back();
+  }, 2000);
 });
 
 let toastTimer = null;
