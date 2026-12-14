@@ -698,25 +698,17 @@
   }
 
   /* =========================================================
-     DUELO FINAL (CARA A CARA)
+     DUELO FINAL CON BARRA Y FLECHA OSCILANTE
      ========================================================= */
   @keyframes faceoffEntrance{
     0%{opacity:0;transform:translateY(14px) scale(0.96);}
     100%{opacity:1;transform:translateY(0) scale(1);}
   }
-  @keyframes pulseGold{
-    0%, 100%{box-shadow:0 0 0 0 rgba(212, 175, 55, 0.35);}
-    50%{box-shadow:0 0 0 12px rgba(212, 175, 55, 0);}
-  }
-  @keyframes suspenseBar{
-    0%{width:0%;}
-    100%{width:100%;}
-  }
 
   .faceoff-card{
     max-width:600px;
     margin:18px auto 26px;
-    padding:28px 24px 26px;
+    padding:28px 24px 28px;
     background:linear-gradient(145deg, #2b231a 0%, #3d3124 100%);
     color:#fffdf9;
     border:2px solid var(--gold);
@@ -745,7 +737,7 @@
     grid-template-columns:1fr auto 1fr;
     align-items:center;
     gap:14px;
-    margin:6px 0 20px;
+    margin:6px 0 22px;
   }
   @media(max-width:520px){
     .faceoff-duel{
@@ -756,14 +748,30 @@
   .faceoff-contender{
     padding:16px 14px;
     background:rgba(255, 253, 249, 0.08);
-    border:1px solid rgba(223, 193, 141, 0.32);
+    border:1.5px solid rgba(223, 193, 141, 0.32);
     border-radius:14px;
     font-family:var(--font-display);
     font-size:clamp(1.25rem, 3vw, 1.65rem);
     font-weight:800;
     color:#fffdf9;
     letter-spacing:.3px;
-    animation:pulseGold 1.4s infinite;
+    transition:background-color .22s ease, border-color .22s ease, transform .22s ease, box-shadow .22s ease, opacity .25s ease;
+  }
+  .faceoff-contender.aimed{
+    background:rgba(212, 175, 55, 0.22);
+    border-color:#f2d184;
+    box-shadow:0 0 22px rgba(212, 175, 55, 0.35);
+    transform:scale(1.03);
+  }
+  .faceoff-contender.locked-winner{
+    background:linear-gradient(135deg, rgba(212, 175, 55, 0.42), rgba(247, 223, 148, 0.28));
+    border-color:#ffe082;
+    box-shadow:0 0 30px rgba(247, 223, 148, 0.55);
+    transform:scale(1.06);
+  }
+  .faceoff-contender.dimmed{
+    opacity:.42;
+    transform:scale(0.97);
   }
   .faceoff-vs{
     font-family:var(--font-display);
@@ -778,20 +786,81 @@
     color:#dfd3c0;
     font-weight:600;
     letter-spacing:.4px;
-    margin-bottom:14px;
+    margin-bottom:18px;
   }
-  .faceoff-progress{
+
+  /* Raíl y Flecha Selector */
+  .arrow-track-wrap{
+    position:relative;
     width:100%;
-    height:4px;
-    background:rgba(255,255,255,0.12);
-    border-radius:999px;
-    overflow:hidden;
+    padding:18px 14px 6px;
   }
-  .faceoff-progress-bar{
-    height:100%;
-    background:linear-gradient(90deg, #c99e28, #f7df94);
+  .arrow-track{
+    position:relative;
+    width:100%;
+    height:12px;
     border-radius:999px;
-    animation:suspenseBar 1.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    background:linear-gradient(
+      90deg,
+      rgba(212, 175, 55, 0.34) 0%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(212, 175, 55, 0.34) 100%
+    );
+    border:1px solid rgba(242, 209, 132, 0.34);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,0.45);
+  }
+  .arrow-track::before{
+    content:"";
+    position:absolute;
+    top:-4px;
+    bottom:-4px;
+    left:50%;
+    width:2px;
+    background:rgba(255,255,255,0.28);
+    transform:translateX(-50%);
+  }
+  .arrow-pointer{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff5cc, #d4af37);
+    border:2px solid #2b231a;
+    box-shadow:0 0 18px rgba(247, 223, 148, 0.9), 0 4px 10px rgba(0,0,0,0.5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    will-change:left;
+  }
+  .arrow-pointer::before{
+    content:"";
+    position:absolute;
+    top:-11px;
+    left:50%;
+    transform:translateX(-50%);
+    border-left:7px solid transparent;
+    border-right:7px solid transparent;
+    border-bottom:10px solid #ffe082;
+    filter:drop-shadow(0 -2px 4px rgba(247, 223, 148, 0.8));
+  }
+  .arrow-pointer::after{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#2b231a;
+  }
+  .arrow-track-labels{
+    display:flex;
+    justify-content:space-between;
+    margin-top:10px;
+    font-size:.76rem;
+    font-weight:700;
+    color:#d8c9b2;
+    letter-spacing:.3px;
   }
 
   .reveal-controls{
@@ -1466,14 +1535,19 @@ const screenResults = document.getElementById("screen-results");
 const screenHistory = document.getElementById("screen-history");
 
 /* =========================================================
-   CELEBRACIÓN ELEGANTE (CONFETI METÁLICO + MODO CEREMONIA)
+   CELEBRACIÓN ELEGANTE (CONFETI + FLECHA OSCILANTE)
    ========================================================= */
 let faceoffTimer = null;
+let faceoffRafId = null;
 
 function clearCeremonyEffects(){
   if(faceoffTimer){
     clearTimeout(faceoffTimer);
     faceoffTimer = null;
+  }
+  if(faceoffRafId){
+    cancelAnimationFrame(faceoffRafId);
+    faceoffRafId = null;
   }
   document.body.classList.remove("ceremony-active");
   if(typeof confetti === "function"){
@@ -1486,39 +1560,176 @@ function launchGoldConfetti(){
 
   const palette = ["#d4af37", "#f2d272", "#b8863b", "#fff8e7", "#c47f4f", "#2d6a4f"];
 
+  // Cañones laterales principales (más abundantes)
   confetti({
-    particleCount: 65,
+    particleCount: 95,
     angle: 60,
-    spread: 58,
-    origin: { x: 0.08, y: 0.65 },
+    spread: 64,
+    origin: { x: 0.06, y: 0.68 },
     colors: palette,
-    scalar: 1.05,
-    ticks: 240,
+    scalar: 1.08,
+    ticks: 260,
     zIndex: 150
   });
 
   confetti({
-    particleCount: 65,
+    particleCount: 95,
     angle: 120,
-    spread: 58,
-    origin: { x: 0.92, y: 0.65 },
+    spread: 64,
+    origin: { x: 0.94, y: 0.68 },
     colors: palette,
-    scalar: 1.05,
-    ticks: 240,
+    scalar: 1.08,
+    ticks: 260,
     zIndex: 150
   });
 
+  // Segunda oleada central
   setTimeout(() => {
     confetti({
-      particleCount: 45,
-      spread: 85,
-      origin: { x: 0.5, y: 0.35 },
+      particleCount: 70,
+      spread: 95,
+      origin: { x: 0.5, y: 0.34 },
       colors: palette,
-      scalar: 0.95,
-      ticks: 220,
+      scalar: 1.0,
+      ticks: 240,
       zIndex: 150
     });
-  }, 320);
+  }, 260);
+
+  // Tercera oleada cruzada desde arriba para prolongar la celebración
+  setTimeout(() => {
+    confetti({
+      particleCount: 55,
+      angle: 75,
+      spread: 70,
+      origin: { x: 0.25, y: 0.15 },
+      colors: palette,
+      scalar: 0.95,
+      ticks: 230,
+      zIndex: 150
+    });
+    confetti({
+      particleCount: 55,
+      angle: 105,
+      spread: 70,
+      origin: { x: 0.75, y: 0.15 },
+      colors: palette,
+      scalar: 0.95,
+      ticks: 230,
+      zIndex: 150
+    });
+  }, 580);
+}
+
+/**
+ * Anima la flecha de lado a lado con cambios de velocidad (rápido, lento,
+ * acelerones y frenadas) hasta detenerse exactamente en el ganador.
+ */
+function startArrowRouletteAnimation(winnerSide, onComplete){
+  const pointerEl = document.getElementById("arrowPointer");
+  const leftCardEl = document.getElementById("faceoffLeftCard");
+  const rightCardEl = document.getElementById("faceoffRightCard");
+  const statusEl = document.getElementById("faceoffStatusText");
+
+  if(!pointerEl || !leftCardEl || !rightCardEl){
+    faceoffTimer = setTimeout(onComplete, 4200);
+    return;
+  }
+
+  // Posiciones límite en % dentro del raíl (10% = izquierda, 90% = derecha)
+  const LEFT_POS = 10;
+  const RIGHT_POS = 90;
+  const winnerTarget = winnerSide === "left" ? LEFT_POS : RIGHT_POS;
+  const loserTarget = winnerSide === "left" ? RIGHT_POS : LEFT_POS;
+
+  // Curva de posiciones (tiempo t en [0, 1] -> posición p en [10, 90])
+  // Alterna tramos muy rápidos, frenadas bruscas amagando en ambos lados y sprint final
+  const keyframes = [
+    { t: 0.00, p: 50 },
+    { t: 0.06, p: LEFT_POS },       // Arranque rápido
+    { t: 0.12, p: RIGHT_POS },      // Rebote rápido
+    { t: 0.18, p: LEFT_POS },       // Rápido
+    { t: 0.25, p: RIGHT_POS },      // Rápido
+    { t: 0.37, p: LEFT_POS + 4 },   // Frenada lenta amagando en izquierda...
+    { t: 0.43, p: LEFT_POS + 2 },   // Casi se para...
+    { t: 0.49, p: RIGHT_POS },      // ¡Acelerón repentino a la derecha!
+    { t: 0.55, p: LEFT_POS },       // Rápido
+    { t: 0.61, p: RIGHT_POS },      // Rápido
+    { t: 0.73, p: loserTarget },    // Frenada larga amagando en el rival...
+    { t: 0.79, p: loserTarget },    // Pausa dramática en el rival...
+    { t: 0.87, p: winnerTarget },   // ¡Sprint final hacia el ganador!
+    { t: 0.93, p: winnerTarget + (winnerSide === "left" ? 3 : -3) }, // Pequeño rebote
+    { t: 1.00, p: winnerTarget }    // Clavado en el ganador
+  ];
+
+  const totalDuration = 4600; // 4,6 segundos de tensión
+  const startTime = performance.now();
+
+  function interpolatePosition(progress){
+    for(let i = 0; i < keyframes.length - 1; i++){
+      const a = keyframes[i];
+      const b = keyframes[i + 1];
+      if(progress >= a.t && progress <= b.t){
+        const localT = (progress - a.t) / (b.t - a.t || 1);
+        // Suavizado coseno por tramo para transiciones orgánicas de velocidad
+        const eased = 0.5 - 0.5 * Math.cos(Math.PI * localT);
+        return a.p + (b.p - a.p) * eased;
+      }
+    }
+    return winnerTarget;
+  }
+
+  function step(now){
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / totalDuration, 1);
+    const currentPos = interpolatePosition(progress);
+
+    pointerEl.style.left = `${currentPos}%`;
+
+    // Iluminar dinámicamente la tarjeta hacia la que apunta la flecha
+    if(progress < 1){
+      const pointingLeft = currentPos < 50;
+      leftCardEl.classList.toggle("aimed", pointingLeft);
+      rightCardEl.classList.toggle("aimed", !pointingLeft);
+
+      if(statusEl){
+        if(progress < 0.45){
+          statusEl.textContent = "Analizando papeletas...";
+        } else if(progress < 0.8){
+          statusEl.textContent = "¡Máxima igualdad en el recuento!";
+        } else {
+          statusEl.textContent = "Resolviendo el ganador...";
+        }
+      }
+
+      faceoffRafId = requestAnimationFrame(step);
+    } else {
+      // Flecha detenida definitivamente en el ganador
+      faceoffRafId = null;
+      leftCardEl.classList.remove("aimed");
+      rightCardEl.classList.remove("aimed");
+
+      if(winnerSide === "left"){
+        leftCardEl.classList.add("locked-winner");
+        rightCardEl.classList.add("dimmed");
+      } else {
+        rightCardEl.classList.add("locked-winner");
+        leftCardEl.classList.add("dimmed");
+      }
+
+      if(statusEl){
+        statusEl.textContent = "¡Tenemos ganador!";
+      }
+
+      // Mantener 1,1 segundos el impacto visual en el duelo antes de mostrar el podio
+      faceoffTimer = setTimeout(() => {
+        faceoffTimer = null;
+        onComplete();
+      }, 1100);
+    }
+  }
+
+  faceoffRafId = requestAnimationFrame(step);
 }
 
 function showScreen(el){
@@ -1617,6 +1828,7 @@ let revealedIndices = new Set();
 let winnerCelebrated = false;
 let isFinalFaceoffActive = false;
 let faceoffPairNames = [];
+let faceoffWinnerSide = "left";
 
 function computeRankingForTab(tabMode){
   const votes = getSavedVotes();
@@ -1670,26 +1882,25 @@ function revealNextPosition(){
   if(unrevealed.length === 2){
     // Duelo final entre los 2 últimos candidatos en orden aleatorio
     isFinalFaceoffActive = true;
-    const pair = [liveRankingData[unrevealed[0]].name, liveRankingData[unrevealed[1]].name];
-    faceoffPairNames = Math.random() < 0.5 ? pair : [pair[1], pair[0]];
+    const winnerName = liveRankingData[0].name;
+    const runnerUpName = liveRankingData[1].name;
+    const winnerOnLeft = Math.random() < 0.5;
+
+    faceoffPairNames = winnerOnLeft ? [winnerName, runnerUpName] : [runnerUpName, winnerName];
+    faceoffWinnerSide = winnerOnLeft ? "left" : "right";
+
     document.body.classList.add("ceremony-active");
     renderLiveResultsTable();
 
-    faceoffTimer = setTimeout(() => {
+    startArrowRouletteAnimation(faceoffWinnerSide, () => {
       isFinalFaceoffActive = false;
-      faceoffTimer = null;
       unrevealed.forEach(idx => revealedIndices.add(idx));
       renderLiveResultsTable();
-    }, 1850);
+    });
     return;
   }
 
-  if(unrevealed.length === 1){
-    revealedIndices.add(unrevealed[0]);
-  } else {
-    revealedIndices.add(unrevealed[0]);
-  }
-
+  revealedIndices.add(unrevealed[0]);
   renderLiveResultsTable();
 }
 
@@ -1726,12 +1937,20 @@ function renderLiveResultsTable(){
       <div class="faceoff-card" role="status" aria-live="polite">
         <div class="faceoff-eyebrow">Azken Duelo Finala</div>
         <div class="faceoff-duel">
-          <div class="faceoff-contender">${faceoffPairNames[0]}</div>
+          <div class="faceoff-contender" id="faceoffLeftCard">${faceoffPairNames[0]}</div>
           <div class="faceoff-vs">vs</div>
-          <div class="faceoff-contender">${faceoffPairNames[1]}</div>
+          <div class="faceoff-contender" id="faceoffRightCard">${faceoffPairNames[1]}</div>
         </div>
-        <div class="faceoff-status">Calculando el veredicto final...</div>
-        <div class="faceoff-progress"><div class="faceoff-progress-bar"></div></div>
+        <div class="faceoff-status" id="faceoffStatusText">Analizando papeletas...</div>
+        <div class="arrow-track-wrap">
+          <div class="arrow-track">
+            <div class="arrow-pointer" id="arrowPointer"></div>
+          </div>
+          <div class="arrow-track-labels">
+            <span>${faceoffPairNames[0]}</span>
+            <span>${faceoffPairNames[1]}</span>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -1838,6 +2057,7 @@ function loadResultsForActiveTab(){
   winnerCelebrated = false;
   isFinalFaceoffActive = false;
   faceoffPairNames = [];
+  faceoffWinnerSide = "left";
 
   document.getElementById("resultsVotesCount").textContent =
     `Votos registrados: ${votesCount} de ${voters.length}`;
