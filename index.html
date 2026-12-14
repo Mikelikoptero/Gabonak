@@ -706,7 +706,7 @@
   }
 
   .faceoff-card{
-    max-width:600px;
+    max-width:620px;
     margin:18px auto 26px;
     padding:28px 24px 30px;
     background:linear-gradient(145deg, #2b231a 0%, #3d3124 100%);
@@ -721,37 +721,34 @@
   }
   .faceoff-eyebrow{
     display:inline-block;
-    font-size:.72rem;
+    font-size:.74rem;
     font-weight:800;
     letter-spacing:3px;
     text-transform:uppercase;
     color:#f2d184;
     background:rgba(212, 175, 55, 0.15);
     border:1px solid rgba(212, 175, 55, 0.35);
-    padding:5px 14px;
+    padding:5px 16px;
     border-radius:999px;
     margin-bottom:20px;
   }
   .faceoff-duel{
-    display:grid;
-    grid-template-columns:1fr auto 1fr;
+    display:flex;
     align-items:center;
-    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:12px;
     margin:6px 0 26px;
   }
-  @media(max-width:520px){
-    .faceoff-duel{
-      grid-template-columns:1fr;
-      gap:10px;
-    }
-  }
   .faceoff-contender{
+    flex:1 1 180px;
+    min-width:140px;
     padding:16px 14px;
     background:rgba(255, 253, 249, 0.08);
     border:1.5px solid rgba(223, 193, 141, 0.32);
     border-radius:14px;
     font-family:var(--font-display);
-    font-size:clamp(1.25rem, 3vw, 1.65rem);
+    font-size:clamp(1.2rem, 2.8vw, 1.6rem);
     font-weight:800;
     color:#fffdf9;
     letter-spacing:.3px;
@@ -767,7 +764,7 @@
     background:linear-gradient(135deg, rgba(212, 175, 55, 0.42), rgba(247, 223, 148, 0.28));
     border-color:#ffe082;
     box-shadow:0 0 30px rgba(247, 223, 148, 0.55);
-    transform:scale(1.06);
+    transform:scale(1.05);
   }
   .faceoff-contender.dimmed{
     opacity:.42;
@@ -776,10 +773,10 @@
   .faceoff-vs{
     font-family:var(--font-display);
     font-style:italic;
-    font-size:1.15rem;
+    font-size:1.1rem;
     font-weight:700;
     color:#e6c273;
-    padding:0 4px;
+    padding:0 2px;
   }
 
   /* Raíl y Flecha Selector */
@@ -1519,7 +1516,7 @@ const screenResults = document.getElementById("screen-results");
 const screenHistory = document.getElementById("screen-history");
 
 /* =========================================================
-   CELEBRACIÓN ELEGANTE (CONFETI + FLECHA OSCILANTE)
+   CELEBRACIÓN ELEGANTE (CONFETI + FLECHA OSCILANTE Y EMPATES)
    ========================================================= */
 let faceoffTimer = null;
 let faceoffRafId = null;
@@ -1544,7 +1541,6 @@ function launchGoldConfetti(){
 
   const palette = ["#d4af37", "#f2d272", "#b8863b", "#fff8e7", "#c47f4f", "#2d6a4f"];
 
-  // Cañones laterales principales
   confetti({
     particleCount: 115,
     angle: 60,
@@ -1567,7 +1563,6 @@ function launchGoldConfetti(){
     zIndex: 150
   });
 
-  // Segunda oleada central
   setTimeout(() => {
     confetti({
       particleCount: 85,
@@ -1580,7 +1575,6 @@ function launchGoldConfetti(){
     });
   }, 260);
 
-  // Tercera oleada superior
   setTimeout(() => {
     confetti({
       particleCount: 65,
@@ -1606,39 +1600,59 @@ function launchGoldConfetti(){
 }
 
 /**
- * Anima la flecha de lado a lado con un ritmo pausado y cambios de velocidad
- * (tramos fluidos, frenadas y acelerones) hasta detenerse en el ganador.
+ * Anima la flecha de lado a lado con cambios de velocidad.
+ * Soporta ganador en izquierda ("left"), derecha ("right"),
+ * o empate en cabeza ("tie") donde la flecha se detiene exactamente en el centro.
  */
-function startArrowRouletteAnimation(winnerSide, onComplete){
+function startArrowRouletteAnimation(outcome, onComplete){
   const pointerEl = document.getElementById("arrowPointer");
-  const leftCardEl = document.getElementById("faceoffLeftCard");
-  const rightCardEl = document.getElementById("faceoffRightCard");
+  const contenderEls = [...document.querySelectorAll(".faceoff-contender")];
 
-  if(!pointerEl || !leftCardEl || !rightCardEl){
+  if(!pointerEl || contenderEls.length === 0){
     faceoffTimer = setTimeout(onComplete, 6500);
     return;
   }
 
   const LEFT_POS = 10;
   const RIGHT_POS = 90;
-  const winnerTarget = winnerSide === "left" ? LEFT_POS : RIGHT_POS;
-  const loserTarget = winnerSide === "left" ? RIGHT_POS : LEFT_POS;
+  const CENTER_POS = 50;
 
-  // Curva de posiciones más pausada (6,5 segundos en total)
-  const keyframes = [
-    { t: 0.00, p: 50 },
-    { t: 0.09, p: LEFT_POS },       // Ida inicial fluida hacia la izquierda
-    { t: 0.19, p: RIGHT_POS },      // Cruce a la derecha
-    { t: 0.31, p: LEFT_POS + 2 },   // Se frena suavemente en la izquierda...
-    { t: 0.40, p: LEFT_POS + 5 },   // Casi se queda ahí...
-    { t: 0.48, p: RIGHT_POS },      // Acelerón hacia la derecha
-    { t: 0.57, p: LEFT_POS },       // Vuelta fluida a la izquierda
-    { t: 0.71, p: loserTarget },    // Frenada larga amagando en el rival...
-    { t: 0.80, p: loserTarget },    // Pausa en el rival...
-    { t: 0.91, p: winnerTarget },   // Desplazamiento final hacia el ganador
-    { t: 0.96, p: winnerTarget + (winnerSide === "left" ? 2.5 : -2.5) },
-    { t: 1.00, p: winnerTarget }    // Se detiene en el ganador
-  ];
+  let keyframes;
+  if(outcome === "tie"){
+    // Empate en el 1.er puesto: oscila por todo el raíl y se clava en el centro exacto
+    keyframes = [
+      { t: 0.00, p: 50 },
+      { t: 0.09, p: LEFT_POS },
+      { t: 0.19, p: RIGHT_POS },
+      { t: 0.31, p: LEFT_POS + 2 },
+      { t: 0.40, p: LEFT_POS + 5 },
+      { t: 0.49, p: RIGHT_POS },
+      { t: 0.59, p: LEFT_POS },
+      { t: 0.71, p: RIGHT_POS - 2 },
+      { t: 0.80, p: LEFT_POS + 14 },
+      { t: 0.89, p: RIGHT_POS - 14 },
+      { t: 0.95, p: CENTER_POS - 3 },
+      { t: 1.00, p: CENTER_POS }
+    ];
+  } else {
+    const winnerTarget = outcome === "left" ? LEFT_POS : RIGHT_POS;
+    const loserTarget = outcome === "left" ? RIGHT_POS : LEFT_POS;
+
+    keyframes = [
+      { t: 0.00, p: 50 },
+      { t: 0.09, p: LEFT_POS },
+      { t: 0.19, p: RIGHT_POS },
+      { t: 0.31, p: LEFT_POS + 2 },
+      { t: 0.40, p: LEFT_POS + 5 },
+      { t: 0.48, p: RIGHT_POS },
+      { t: 0.57, p: LEFT_POS },
+      { t: 0.71, p: loserTarget },
+      { t: 0.80, p: loserTarget },
+      { t: 0.91, p: winnerTarget },
+      { t: 0.96, p: winnerTarget + (outcome === "left" ? 2.5 : -2.5) },
+      { t: 1.00, p: winnerTarget }
+    ];
+  }
 
   const totalDuration = 6500;
   const startTime = performance.now();
@@ -1653,7 +1667,7 @@ function startArrowRouletteAnimation(winnerSide, onComplete){
         return a.p + (b.p - a.p) * eased;
       }
     }
-    return winnerTarget;
+    return outcome === "tie" ? CENTER_POS : (outcome === "left" ? LEFT_POS : RIGHT_POS);
   }
 
   function step(now){
@@ -1664,22 +1678,33 @@ function startArrowRouletteAnimation(winnerSide, onComplete){
     pointerEl.style.left = `${currentPos}%`;
 
     if(progress < 1){
-      const pointingLeft = currentPos < 50;
-      leftCardEl.classList.toggle("aimed", pointingLeft);
-      rightCardEl.classList.toggle("aimed", !pointingLeft);
+      // Ilumina dinámicamente la tarjeta correspondiente a la posición de la flecha
+      const normalized = (currentPos - LEFT_POS) / (RIGHT_POS - LEFT_POS); // 0..1
+      const activeIdx = Math.min(
+        contenderEls.length - 1,
+        Math.max(0, Math.floor(normalized * contenderEls.length))
+      );
+      contenderEls.forEach((el, idx) => {
+        el.classList.toggle("aimed", idx === activeIdx);
+      });
 
       faceoffRafId = requestAnimationFrame(step);
     } else {
       faceoffRafId = null;
-      leftCardEl.classList.remove("aimed");
-      rightCardEl.classList.remove("aimed");
+      contenderEls.forEach(el => el.classList.remove("aimed"));
 
-      if(winnerSide === "left"){
-        leftCardEl.classList.add("locked-winner");
-        rightCardEl.classList.add("dimmed");
+      if(outcome === "tie"){
+        // Todos los empatados quedan resaltados como ganadores compartidos
+        contenderEls.forEach(el => el.classList.add("locked-winner"));
       } else {
-        rightCardEl.classList.add("locked-winner");
-        leftCardEl.classList.add("dimmed");
+        const winnerIdx = outcome === "left" ? 0 : contenderEls.length - 1;
+        contenderEls.forEach((el, idx) => {
+          if(idx === winnerIdx){
+            el.classList.add("locked-winner");
+          } else {
+            el.classList.add("dimmed");
+          }
+        });
       }
 
       faceoffTimer = setTimeout(() => {
@@ -1787,9 +1812,13 @@ let liveRankingData = [];
 let revealedIndices = new Set();
 let winnerCelebrated = false;
 let isFinalFaceoffActive = false;
-let faceoffPairNames = [];
-let faceoffWinnerSide = "left";
+let faceoffContenders = [];
+let faceoffOutcome = "left";
 
+/**
+ * Calcula la clasificación asignando posiciones reales con empates
+ * (ej. si dos empatan en 1º, ambos son rank 1 y el siguiente es rank 3).
+ */
 function computeRankingForTab(tabMode){
   const votes = getSavedVotes();
   const validVoters = Object.keys(votes).filter(v => ALL_VOTERS.includes(v));
@@ -1821,10 +1850,30 @@ function computeRankingForTab(tabMode){
     .map(([name, score]) => ({ name, score }))
     .sort((a,b) => b.score - a.score || a.name.localeCompare(b.name, "es"));
 
+  // Asignar posición real y medalla respetando empates
+  let currentRank = 1;
+  sorted.forEach((item, idx) => {
+    if(idx > 0 && item.score < sorted[idx - 1].score){
+      currentRank = idx + 1;
+    }
+    item.rank = currentRank;
+    if(currentRank === 1) item.medal = "gold";
+    else if(currentRank === 2) item.medal = "silver";
+    else if(currentRank === 3) item.medal = "bronze";
+    else item.medal = null;
+  });
+
   return {
     votesCount: validVoters.length,
     ranking: sorted
   };
+}
+
+function formatNameList(names){
+  if(names.length === 0) return "";
+  if(names.length === 1) return names[0];
+  if(names.length === 2) return `${names[0]} & ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
 }
 
 function revealNextPosition(){
@@ -1839,19 +1888,21 @@ function revealNextPosition(){
 
   if(unrevealed.length === 0) return;
 
-  if(unrevealed.length === 2){
-    isFinalFaceoffActive = true;
-    const winnerName = liveRankingData[0].name;
-    const runnerUpName = liveRankingData[1].name;
-    const winnerOnLeft = Math.random() < 0.5;
+  const firstPlaceItems = liveRankingData.filter(r => r.rank === 1);
+  const isFirstPlaceTie = firstPlaceItems.length > 1;
 
-    faceoffPairNames = winnerOnLeft ? [winnerName, runnerUpName] : [runnerUpName, winnerName];
-    faceoffWinnerSide = winnerOnLeft ? "left" : "right";
+  // Caso A: Empate en el 1.er puesto (2 o más personas empatadas en cabeza)
+  // Cuando solo quedan los empatados del 1.er puesto por revelar, se activa el duelo empatado
+  if(isFirstPlaceTie && unrevealed.length === firstPlaceItems.length){
+    isFinalFaceoffActive = true;
+    const shuffled = [...firstPlaceItems].sort(() => Math.random() - 0.5);
+    faceoffContenders = shuffled.map(item => item.name);
+    faceoffOutcome = "tie";
 
     document.body.classList.add("ceremony-active");
     renderLiveResultsTable();
 
-    startArrowRouletteAnimation(faceoffWinnerSide, () => {
+    startArrowRouletteAnimation("tie", () => {
       isFinalFaceoffActive = false;
       unrevealed.forEach(idx => revealedIndices.add(idx));
       renderLiveResultsTable();
@@ -1859,7 +1910,59 @@ function revealNextPosition(){
     return;
   }
 
-  revealedIndices.add(unrevealed[0]);
+  // Caso B: Ganador único y quedan exactamente los 2 finalistas (1.º y 2.º)
+  if(!isFirstPlaceTie && unrevealed.length === 2){
+    isFinalFaceoffActive = true;
+    const winnerName = liveRankingData[0].name;
+    const runnerUpName = liveRankingData[1].name;
+    const winnerOnLeft = Math.random() < 0.5;
+
+    faceoffContenders = winnerOnLeft ? [winnerName, runnerUpName] : [runnerUpName, winnerName];
+    faceoffOutcome = winnerOnLeft ? "left" : "right";
+
+    document.body.classList.add("ceremony-active");
+    renderLiveResultsTable();
+
+    startArrowRouletteAnimation(faceoffOutcome, () => {
+      isFinalFaceoffActive = false;
+      unrevealed.forEach(idx => revealedIndices.add(idx));
+      renderLiveResultsTable();
+    });
+    return;
+  }
+
+  // Caso C: Revelar la siguiente posición (si hay empate en esa posición, se revelan todos los empatados juntos)
+  const lowestUnrevealedIdx = unrevealed[0];
+  const targetRank = liveRankingData[lowestUnrevealedIdx].rank;
+  const indicesWithSameRank = unrevealed.filter(idx => liveRankingData[idx].rank === targetRank);
+
+  // Si al revelar este grupo quedarían solo 1 persona sin revelar (ej. 1 ganador + 2 empatados en 2.º),
+  // activamos el duelo final directamente con todos los restantes
+  const remainingAfterThisGroup = unrevealed.length - indicesWithSameRank.length;
+  if(!isFirstPlaceTie && remainingAfterThisGroup === 1){
+    isFinalFaceoffActive = true;
+    const winnerName = liveRankingData[0].name;
+    const runnerUps = unrevealed
+      .map(idx => liveRankingData[idx])
+      .filter(item => item.rank !== 1)
+      .map(item => item.name);
+
+    const winnerOnLeft = Math.random() < 0.5;
+    faceoffContenders = winnerOnLeft ? [winnerName, ...runnerUps] : [...runnerUps, winnerName];
+    faceoffOutcome = winnerOnLeft ? "left" : "right";
+
+    document.body.classList.add("ceremony-active");
+    renderLiveResultsTable();
+
+    startArrowRouletteAnimation(faceoffOutcome, () => {
+      isFinalFaceoffActive = false;
+      unrevealed.forEach(idx => revealedIndices.add(idx));
+      renderLiveResultsTable();
+    });
+    return;
+  }
+
+  indicesWithSameRank.forEach(idx => revealedIndices.add(idx));
   renderLiveResultsTable();
 }
 
@@ -1871,16 +1974,39 @@ function renderLiveResultsTable(){
     return;
   }
 
-  const medals = ["gold","silver","bronze"];
   const total = liveRankingData.length;
   const remainingCount = total - revealedIndices.size;
 
-  const topTwoRevealed = total >= 2 && revealedIndices.has(0) && revealedIndices.has(1);
+  const firstPlaceItems = liveRankingData.filter(r => r.rank === 1);
+  const isFirstPlaceTie = firstPlaceItems.length > 1;
+
+  // Determinar si el siguiente clic dispara el duelo final
+  let isNextStepFinalDuel = false;
+  if(remainingCount > 0){
+    if(isFirstPlaceTie && remainingCount === firstPlaceItems.length){
+      isNextStepFinalDuel = true;
+    } else if(!isFirstPlaceTie && remainingCount === 2){
+      isNextStepFinalDuel = true;
+    } else if(!isFirstPlaceTie){
+      // Comprobar si tras revelar el siguiente grupo empatado solo quedaría el 1.º
+      let unrevealed = [];
+      for(let i = total - 1; i >= 0; i--){
+        if(!revealedIndices.has(i)) unrevealed.push(i);
+      }
+      const nextRank = liveRankingData[unrevealed[0]].rank;
+      const groupCount = unrevealed.filter(idx => liveRankingData[idx].rank === nextRank).length;
+      if(remainingCount - groupCount === 1){
+        isNextStepFinalDuel = true;
+      }
+    }
+  }
+
+  const topRevealed = total > 0 && revealedIndices.has(0) && revealedIndices.has(1);
   const allRevealed = remainingCount === 0;
 
   let controlsHTML = "";
   if(!allRevealed && !isFinalFaceoffActive){
-    const btnLabel = remainingCount === 2 ? "Duelo final" : "Hurrengoa";
+    const btnLabel = isNextStepFinalDuel ? "Duelo final" : "Hurrengoa";
     controlsHTML = `
       <div class="reveal-controls">
         <button class="reveal-next-btn" id="revealNextBtn" type="button">
@@ -1891,14 +2017,19 @@ function renderLiveResultsTable(){
   }
 
   let faceoffHTML = "";
-  if(isFinalFaceoffActive && faceoffPairNames.length === 2){
+  if(isFinalFaceoffActive && faceoffContenders.length >= 2){
+    const duelInnerHTML = faceoffContenders.map((name, idx) => {
+      const cardHTML = `<div class="faceoff-contender">${name}</div>`;
+      return idx < faceoffContenders.length - 1
+        ? `${cardHTML}<div class="faceoff-vs">vs</div>`
+        : cardHTML;
+    }).join("");
+
     faceoffHTML = `
       <div class="faceoff-card" role="status" aria-live="polite">
-        <div class="faceoff-eyebrow">Azken Duelo Finala</div>
+        <div class="faceoff-eyebrow">Duelo final</div>
         <div class="faceoff-duel">
-          <div class="faceoff-contender" id="faceoffLeftCard">${faceoffPairNames[0]}</div>
-          <div class="faceoff-vs">vs</div>
-          <div class="faceoff-contender" id="faceoffRightCard">${faceoffPairNames[1]}</div>
+          ${duelInnerHTML}
         </div>
         <div class="arrow-track-wrap">
           <div class="arrow-track">
@@ -1910,25 +2041,45 @@ function renderLiveResultsTable(){
   }
 
   let bannerHTML = "";
-  if(topTwoRevealed && total > 0){
-    const winner = liveRankingData[0];
-    const runnerUp = liveRankingData[1];
-    const diff = winner.score - runnerUp.score;
-    const diffText = diff === 0
-      ? "Empate en lo más alto"
-      : `+${diff} ${diff === 1 ? "punto" : "puntos"} sobre el 2.º`;
+  if(topRevealed && total > 0){
+    const winners = liveRankingData.filter(r => r.rank === 1);
+    const nextNonWinner = liveRankingData.find(r => r.rank > 1);
+    const topScore = winners[0].score;
 
-    const subtitleText = activeResultsTab === "pintxoa"
-      ? "Gabonetako Sari Nagusia VI. edizioaren irabazlea!"
-      : "Presentazio hoberenaren irabazlea!";
+    let crownTitle;
+    let headline;
+    let subtitleText;
+    let diffText;
+
+    if(winners.length > 1){
+      const namesJoined = formatNameList(winners.map(w => w.name));
+      crownTitle = "Berdinketa · Txapeldunak · VI. Edizioa";
+      headline = `ZORIONAK ${namesJoined.toUpperCase()}!`;
+      subtitleText = activeResultsTab === "pintxoa"
+        ? "Empate en lo más alto de la VI. Edizioa!"
+        : "Empate en el premio a la mejor presentación!";
+      diffText = nextNonWinner
+        ? `+${topScore - nextNonWinner.score} ${topScore - nextNonWinner.score === 1 ? "punto" : "puntos"} sobre el siguiente`
+        : "Empate absoluto";
+    } else {
+      const winner = winners[0];
+      const runnerUp = liveRankingData[1];
+      const diff = winner.score - runnerUp.score;
+      crownTitle = "Txapelduna · VI. Edizioa";
+      headline = `ZORIONAK ${winner.name.toUpperCase()}!`;
+      subtitleText = activeResultsTab === "pintxoa"
+        ? "Gabonetako Sari Nagusia VI. edizioaren irabazlea!"
+        : "Presentazio hoberenaren irabazlea!";
+      diffText = `+${diff} ${diff === 1 ? "punto" : "puntos"} sobre el 2.º`;
+    }
 
     bannerHTML = `
       <div class="winner-banner-box">
-        <div class="winner-crown">Txapelduna · VI. Edizioa</div>
-        <h3>ZORIONAK ${winner.name.toUpperCase()}!</h3>
+        <div class="winner-crown">${crownTitle}</div>
+        <h3>${headline}</h3>
         <p>${subtitleText}</p>
         <div class="winner-stats">
-          <span>${winner.score} puntos</span>
+          <span>${topScore} puntos</span>
           <span class="sep">•</span>
           <span>${diffText}</span>
         </div>
@@ -1953,16 +2104,17 @@ function renderLiveResultsTable(){
 
   liveRankingData.forEach((row, idx) => {
     const isRevealed = revealedIndices.has(idx);
-    const medal = isRevealed ? (medals[idx] || null) : null;
+    const medal = isRevealed ? row.medal : null;
     const medalClass = medal ? `medal-${medal}` : '';
     const nameClass = !isRevealed
       ? 'mystery'
       : (medal === 'gold' ? 'gold-text' : '');
     const displayName = isRevealed ? row.name : '???';
+    const displayPos = `${row.rank}º`;
 
     tableHTML += `
       <tr class="${medalClass}">
-        <td class="col-pos">${idx + 1}º</td>
+        <td class="col-pos">${displayPos}</td>
         <td class="col-name ${nameClass}">${displayName}</td>
         <td class="col-score">${row.score} puntos</td>
       </tr>
@@ -1982,7 +2134,7 @@ function renderLiveResultsTable(){
     replayBtn.addEventListener("click", launchGoldConfetti);
   }
 
-  if(topTwoRevealed && !winnerCelebrated){
+  if(topRevealed && !winnerCelebrated){
     winnerCelebrated = true;
     document.body.classList.add("ceremony-active");
     launchGoldConfetti();
@@ -2010,8 +2162,8 @@ function loadResultsForActiveTab(){
   revealedIndices = new Set();
   winnerCelebrated = false;
   isFinalFaceoffActive = false;
-  faceoffPairNames = [];
-  faceoffWinnerSide = "left";
+  faceoffContenders = [];
+  faceoffOutcome = "left";
 
   document.getElementById("resultsVotesCount").textContent =
     `Votos registrados: ${votesCount} de ${voters.length}`;
