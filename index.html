@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
   :root{
     --bg:#f4efe6;
@@ -48,6 +49,7 @@
     min-height:100vh;
     padding:32px 18px 90px;
     -webkit-font-smoothing:antialiased;
+    transition:background-color .45s ease;
   }
 
   .container{
@@ -312,6 +314,8 @@
     gap:16px;
     margin-bottom:26px;
     flex-wrap:wrap;
+    position:relative;
+    z-index:35;
   }
   .back-btn{
     display:inline-flex;
@@ -581,11 +585,29 @@
   .hidden{display:none !important;}
 
   /* =========================================================
+     MODO CEREMONIA (SPOTLIGHT TEATRAL)
+     ========================================================= */
+  .ceremony-backdrop{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle at 50% 35%, rgba(28, 22, 15, 0.16) 0%, rgba(18, 14, 10, 0.56) 100%);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .55s ease;
+    z-index:20;
+  }
+  body.ceremony-active .ceremony-backdrop{
+    opacity:1;
+  }
+
+  /* =========================================================
      RESULTADOS E HISTORIAL
      ========================================================= */
   .history-view{
     max-width:820px;
     margin:0 auto;
+    position:relative;
+    z-index:30;
   }
   .results-top-row{
     display:flex;
@@ -600,16 +622,28 @@
     font-size:clamp(1.5rem, 3vw, 2rem);
     font-weight:800;
     margin:0;
+    transition:color .4s ease;
+  }
+  body.ceremony-active .history-view h2{
+    color:#fffdf9;
+    text-shadow:0 2px 14px rgba(0,0,0,0.45);
   }
   .history-view h2 span{
     color:var(--accent);
     font-style:italic;
+  }
+  body.ceremony-active .history-view h2 span{
+    color:#f3d285;
   }
   .history-view .date-line{
     color:var(--muted);
     margin:0 0 22px;
     font-size:.92rem;
     font-weight:500;
+    transition:color .4s ease;
+  }
+  body.ceremony-active .history-view .date-line{
+    color:#e6dccb;
   }
   .history-view .winner-line{
     color:var(--muted);
@@ -663,6 +697,103 @@
     margin-bottom:32px;
   }
 
+  /* =========================================================
+     DUELO FINAL (CARA A CARA)
+     ========================================================= */
+  @keyframes faceoffEntrance{
+    0%{opacity:0;transform:translateY(14px) scale(0.96);}
+    100%{opacity:1;transform:translateY(0) scale(1);}
+  }
+  @keyframes pulseGold{
+    0%, 100%{box-shadow:0 0 0 0 rgba(212, 175, 55, 0.35);}
+    50%{box-shadow:0 0 0 12px rgba(212, 175, 55, 0);}
+  }
+  @keyframes suspenseBar{
+    0%{width:0%;}
+    100%{width:100%;}
+  }
+
+  .faceoff-card{
+    max-width:600px;
+    margin:18px auto 26px;
+    padding:28px 24px 26px;
+    background:linear-gradient(145deg, #2b231a 0%, #3d3124 100%);
+    color:#fffdf9;
+    border:2px solid var(--gold);
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 20px 48px rgba(24, 18, 10, 0.34);
+    animation:faceoffEntrance .4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    position:relative;
+    overflow:hidden;
+  }
+  .faceoff-eyebrow{
+    display:inline-block;
+    font-size:.72rem;
+    font-weight:800;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:#f2d184;
+    background:rgba(212, 175, 55, 0.15);
+    border:1px solid rgba(212, 175, 55, 0.35);
+    padding:5px 14px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  .faceoff-duel{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:14px;
+    margin:6px 0 20px;
+  }
+  @media(max-width:520px){
+    .faceoff-duel{
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+  }
+  .faceoff-contender{
+    padding:16px 14px;
+    background:rgba(255, 253, 249, 0.08);
+    border:1px solid rgba(223, 193, 141, 0.32);
+    border-radius:14px;
+    font-family:var(--font-display);
+    font-size:clamp(1.25rem, 3vw, 1.65rem);
+    font-weight:800;
+    color:#fffdf9;
+    letter-spacing:.3px;
+    animation:pulseGold 1.4s infinite;
+  }
+  .faceoff-vs{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:1.15rem;
+    font-weight:700;
+    color:#e6c273;
+    padding:0 4px;
+  }
+  .faceoff-status{
+    font-size:.86rem;
+    color:#dfd3c0;
+    font-weight:600;
+    letter-spacing:.4px;
+    margin-bottom:14px;
+  }
+  .faceoff-progress{
+    width:100%;
+    height:4px;
+    background:rgba(255,255,255,0.12);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .faceoff-progress-bar{
+    height:100%;
+    background:linear-gradient(90deg, #c99e28, #f7df94);
+    border-radius:999px;
+    animation:suspenseBar 1.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
   .reveal-controls{
     display:flex;
     justify-content:center;
@@ -682,11 +813,15 @@
     box-shadow:0 8px 22px rgba(44, 37, 29, 0.2);
     transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
   }
-  .reveal-next-btn:hover{
+  .reveal-next-btn:hover:not(:disabled){
     transform:translateY(-2px);
     background:linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
     border-color:var(--accent);
     box-shadow:0 12px 26px rgba(184, 134, 59, 0.3);
+  }
+  .reveal-next-btn:disabled{
+    opacity:.6;
+    cursor:wait;
   }
 
   /* Tabla de Clasificación */
@@ -701,6 +836,10 @@
     border-radius:18px;
     overflow:hidden;
     box-shadow:var(--shadow-md);
+    transition:box-shadow .45s ease, transform .45s ease;
+  }
+  body.ceremony-active .results-table{
+    box-shadow:0 22px 54px rgba(12, 9, 5, 0.42);
   }
   .results-table th{
     background:var(--card2);
@@ -717,13 +856,22 @@
     padding:15px 18px;
     border-bottom:1px solid var(--border);
     font-size:1.02rem;
-    transition:background-color .2s ease;
+    transition:background-color .25s ease;
   }
   .results-table tr:last-child td{border-bottom:none;}
   .results-table tr{position:relative;}
 
+  /* Destello dorado en la fila ganadora */
+  @keyframes goldRowShimmer{
+    0%{background-position:-140% 0;}
+    100%{background-position:240% 0;}
+  }
   .results-table tr.medal-gold{
-    background:var(--gold-bg);
+    background:
+      linear-gradient(110deg, rgba(255,255,255,0) 35%, rgba(255, 248, 220, 0.92) 50%, rgba(255,255,255,0) 65%),
+      var(--gold-bg);
+    background-size:200% 100%, 100% 100%;
+    animation:goldRowShimmer 2.8s ease-in-out infinite;
   }
   .results-table tr.medal-gold td:first-child{
     border-left:6px solid var(--gold);
@@ -764,7 +912,7 @@
   .results-table .col-name.gold-text{
     color:#8e6314;
     font-weight:800;
-    font-size:1.12rem;
+    font-size:1.15rem;
   }
   .results-table .col-score{
     font-weight:800;
@@ -777,111 +925,91 @@
     font-weight:600;
   }
 
-  /* Banner del Ganador */
+  /* Placa Conmemorativa del Ganador */
   @keyframes bannerPop{
-    0%{opacity:0;transform:scale(0.92) translateY(10px);}
+    0%{opacity:0;transform:scale(0.9) translateY(14px);}
     100%{opacity:1;transform:scale(1) translateY(0);}
   }
   .winner-banner-box{
     position:relative;
-    z-index:105;
-    max-width:640px;
-    margin:22px auto 30px;
-    padding:30px 28px;
-    background:linear-gradient(135deg, #fffef9 0%, #f9ebd0 55%, #f3dca8 100%);
+    z-index:40;
+    max-width:620px;
+    margin:16px auto 28px;
+    padding:30px 28px 26px;
+    background:linear-gradient(145deg, #fffef9 0%, #faedd3 55%, #f3dca6 100%);
     border:2px solid var(--gold);
-    border-radius:20px;
+    border-radius:22px;
     text-align:center;
-    box-shadow:0 18px 42px rgba(45, 32, 12, 0.28);
-    animation:bannerPop .45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow:0 22px 52px rgba(18, 13, 6, 0.34), inset 0 1px 0 rgba(255,255,255,0.9);
+    animation:bannerPop .5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .winner-crown{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.74rem;
+    font-weight:800;
+    letter-spacing:2.8px;
+    text-transform:uppercase;
+    color:#7d550e;
+    background:rgba(212, 175, 55, 0.22);
+    border:1px solid rgba(184, 134, 59, 0.38);
+    padding:5px 14px;
+    border-radius:999px;
+    margin-bottom:12px;
   }
   .winner-banner-box h3{
     font-family:var(--font-display);
     margin:0 0 8px;
-    font-size:clamp(1.5rem, 3.6vw, 2.25rem);
+    font-size:clamp(1.65rem, 4vw, 2.4rem);
     font-weight:800;
-    color:#875d12;
-    letter-spacing:.4px;
+    color:#7d550e;
+    letter-spacing:.3px;
+    line-height:1.15;
   }
   .winner-banner-box p{
-    margin:0;
-    font-size:1.08rem;
+    margin:0 0 14px;
+    font-size:1.06rem;
     font-weight:700;
     color:var(--text);
   }
-
-  /* =========================================================
-     FUEGOS ARTIFICIALES
-     ========================================================= */
-  .fireworks-overlay{
-    position:fixed;
-    inset:0;
-    z-index:90;
-    pointer-events:none;
-    overflow:hidden;
-    background:rgba(20, 16, 12, 0.24);
+  .winner-stats{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:7px 16px;
+    background:rgba(255, 253, 249, 0.78);
+    border:1px solid rgba(184, 134, 59, 0.3);
+    border-radius:999px;
+    font-size:.86rem;
+    font-weight:700;
+    color:var(--accent-dark);
+    margin-bottom:14px;
   }
-  .firework-scatter{
-    position:absolute;
-    inset:0 0 140px 0;
+  .winner-stats span.sep{
+    opacity:.45;
   }
-  .firework-scattered-gif{
-    --base-size: clamp(110px, 16vw, 185px);
-    --scale: 1;
-    position:absolute;
-    width:calc(var(--base-size) * var(--scale));
-    height:calc(var(--base-size) * var(--scale));
-    object-fit:contain;
-    transform:translate(-50%, -50%);
-  }
-  .firework-scattered-gif.scale-1-5{
-    --scale: 1.5;
-  }
-  .firework-scattered-gif.scale-2{
-    --scale: 2;
-  }
-  .fireworks-bottom-row{
-    position:fixed;
-    left:0;
-    right:0;
-    bottom:0;
-    height:150px;
-    display:grid;
-    grid-template-columns:repeat(10, 1fr);
-    align-items:end;
-    padding:0;
-    margin:0;
-    gap:0;
-  }
-  .fireworks-bottom-row img{
-    width:100%;
-    height:150px;
-    object-fit:contain;
-    object-position:bottom center;
-    display:block;
-    margin-top:auto;
-  }
-  .close-fireworks-btn{
-    position:fixed;
-    top:18px;
-    right:18px;
-    z-index:110;
-    pointer-events:auto;
-    padding:10px 18px;
-    background:var(--card);
-    color:var(--text);
-    border:1px solid var(--accent);
+  .replay-confetti-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:7px 16px;
+    background:#2c251d;
+    color:#fffdf9;
+    border:none;
     border-radius:999px;
     font-family:var(--font-sans);
+    font-size:.8rem;
     font-weight:700;
-    font-size:.88rem;
+    letter-spacing:.3px;
     cursor:pointer;
-    box-shadow:0 6px 18px rgba(0,0,0,.22);
     transition:background-color .15s ease, transform .15s ease;
   }
-  .close-fireworks-btn:hover{
-    background:var(--accent2);
-    color:#3a2b14;
+  .replay-confetti-btn:hover{
+    background:var(--accent-dark);
     transform:translateY(-1px);
   }
 
@@ -1064,6 +1192,8 @@
 </style>
 </head>
 <body>
+<div class="ceremony-backdrop" id="ceremonyBackdrop" aria-hidden="true"></div>
+
 <div class="container">
 
   <section id="screen-home">
@@ -1145,12 +1275,6 @@
     </div>
   </section>
 
-</div>
-
-<div class="fireworks-overlay hidden" id="fireworksOverlay" aria-hidden="true">
-  <button class="close-fireworks-btn" id="closeFireworksBtn" type="button">Ocultar fuegos</button>
-  <div class="firework-scatter" id="fireworkScatter"></div>
-  <div class="fireworks-bottom-row" id="fireworksBottomRow"></div>
 </div>
 
 <div class="toast" id="toast">Votación guardada</div>
@@ -1340,70 +1464,65 @@ const screenHome = document.getElementById("screen-home");
 const screenVote = document.getElementById("screen-vote");
 const screenResults = document.getElementById("screen-results");
 const screenHistory = document.getElementById("screen-history");
-const fireworksOverlay = document.getElementById("fireworksOverlay");
 
-function hideFireworks(){
-  fireworksOverlay.classList.add("hidden");
-  fireworksOverlay.setAttribute("aria-hidden", "true");
+/* =========================================================
+   CELEBRACIÓN ELEGANTE (CONFETI METÁLICO + MODO CEREMONIA)
+   ========================================================= */
+let faceoffTimer = null;
+
+function clearCeremonyEffects(){
+  if(faceoffTimer){
+    clearTimeout(faceoffTimer);
+    faceoffTimer = null;
+  }
+  document.body.classList.remove("ceremony-active");
+  if(typeof confetti === "function"){
+    confetti.reset();
+  }
 }
 
-function showFireworks(){
-  const scatterEl = document.getElementById("fireworkScatter");
-  const bottomRowEl = document.getElementById("fireworksBottomRow");
-  scatterEl.innerHTML = "";
-  bottomRowEl.innerHTML = "";
+function launchGoldConfetti(){
+  if(typeof confetti !== "function") return;
 
-  const scatteredSpecs = [
-    { num: 1, top: "12%", left: "11%", scale: "1.5" },
-    { num: 2, top: "14%", left: "33%", scale: "1" },
-    { num: 3, top: "13%", left: "58%", scale: "2" },
-    { num: 4, top: "15%", left: "86%", scale: "1.5" },
-    { num: 5, top: "32%", left: "16%", scale: "2" },
-    { num: 6, top: "30%", left: "46%", scale: "1.5" },
-    { num: 7, top: "33%", left: "76%", scale: "1" },
-    { num: 2, top: "52%", left: "12%", scale: "1.5" },
-    { num: 4, top: "50%", left: "32%", scale: "2" },
-    { num: 1, top: "54%", left: "68%", scale: "1.5" },
-    { num: 6, top: "51%", left: "88%", scale: "2" },
-    { num: 3, top: "71%", left: "18%", scale: "1" },
-    { num: 5, top: "72%", left: "44%", scale: "1.5" },
-    { num: 7, top: "70%", left: "76%", scale: "2" },
-    { num: 4, top: "85%", left: "12%", scale: "1.5" },
-    { num: 2, top: "86%", left: "32%", scale: "1" },
-    { num: 6, top: "85%", left: "62%", scale: "1.5" },
-    { num: 1, top: "86%", left: "86%", scale: "1" }
-  ];
+  const palette = ["#d4af37", "#f2d272", "#b8863b", "#fff8e7", "#c47f4f", "#2d6a4f"];
 
-  scatteredSpecs.forEach(spec => {
-    const img = document.createElement("img");
-    img.className = "firework-scattered-gif";
-    if(spec.scale === "1.5"){
-      img.classList.add("scale-1-5");
-    } else if(spec.scale === "2"){
-      img.classList.add("scale-2");
-    }
-    img.src = `./Gifs/Fireworks${spec.num}.gif`;
-    img.alt = `Fuegos artificiales ${spec.num}`;
-    img.style.top = spec.top;
-    img.style.left = spec.left;
-    scatterEl.appendChild(img);
+  confetti({
+    particleCount: 65,
+    angle: 60,
+    spread: 58,
+    origin: { x: 0.08, y: 0.65 },
+    colors: palette,
+    scalar: 1.05,
+    ticks: 240,
+    zIndex: 150
   });
 
-  for(let i = 0; i < 10; i++){
-    const img = document.createElement("img");
-    img.src = "./Gifs/Fireworks8.gif";
-    img.alt = "Fuegos artificiales 8";
-    bottomRowEl.appendChild(img);
-  }
+  confetti({
+    particleCount: 65,
+    angle: 120,
+    spread: 58,
+    origin: { x: 0.92, y: 0.65 },
+    colors: palette,
+    scalar: 1.05,
+    ticks: 240,
+    zIndex: 150
+  });
 
-  fireworksOverlay.classList.remove("hidden");
-  fireworksOverlay.setAttribute("aria-hidden", "false");
+  setTimeout(() => {
+    confetti({
+      particleCount: 45,
+      spread: 85,
+      origin: { x: 0.5, y: 0.35 },
+      colors: palette,
+      scalar: 0.95,
+      ticks: 220,
+      zIndex: 150
+    });
+  }, 320);
 }
 
-document.getElementById("closeFireworksBtn").addEventListener("click", hideFireworks);
-
 function showScreen(el){
-  hideFireworks();
+  clearCeremonyEffects();
   [screenHome, screenVote, screenResults, screenHistory].forEach(s=>s.classList.add("hidden"));
   el.classList.remove("hidden");
 }
@@ -1496,6 +1615,8 @@ let activeResultsTab = "pintxoa";
 let liveRankingData = [];
 let revealedIndices = new Set();
 let winnerCelebrated = false;
+let isFinalFaceoffActive = false;
+let faceoffPairNames = [];
 
 function computeRankingForTab(tabMode){
   const votes = getSavedVotes();
@@ -1535,7 +1656,7 @@ function computeRankingForTab(tabMode){
 }
 
 function revealNextPosition(){
-  if(liveRankingData.length === 0) return;
+  if(liveRankingData.length === 0 || isFinalFaceoffActive) return;
 
   let unrevealed = [];
   for(let i = liveRankingData.length - 1; i >= 0; i--){
@@ -1546,8 +1667,25 @@ function revealNextPosition(){
 
   if(unrevealed.length === 0) return;
 
-  if(unrevealed.length <= 2){
-    unrevealed.forEach(idx => revealedIndices.add(idx));
+  if(unrevealed.length === 2){
+    // Duelo final entre los 2 últimos candidatos en orden aleatorio
+    isFinalFaceoffActive = true;
+    const pair = [liveRankingData[unrevealed[0]].name, liveRankingData[unrevealed[1]].name];
+    faceoffPairNames = Math.random() < 0.5 ? pair : [pair[1], pair[0]];
+    document.body.classList.add("ceremony-active");
+    renderLiveResultsTable();
+
+    faceoffTimer = setTimeout(() => {
+      isFinalFaceoffActive = false;
+      faceoffTimer = null;
+      unrevealed.forEach(idx => revealedIndices.add(idx));
+      renderLiveResultsTable();
+    }, 1850);
+    return;
+  }
+
+  if(unrevealed.length === 1){
+    revealedIndices.add(unrevealed[0]);
   } else {
     revealedIndices.add(unrevealed[0]);
   }
@@ -1571,34 +1709,61 @@ function renderLiveResultsTable(){
   const allRevealed = remainingCount === 0;
 
   let controlsHTML = "";
-  if(!allRevealed){
+  if(!allRevealed && !isFinalFaceoffActive){
+    const btnLabel = remainingCount === 2 ? "Duelo final" : "Hurrengoa";
     controlsHTML = `
       <div class="reveal-controls">
         <button class="reveal-next-btn" id="revealNextBtn" type="button">
-          Hurrengoa
+          ${btnLabel}
         </button>
+      </div>
+    `;
+  }
+
+  let faceoffHTML = "";
+  if(isFinalFaceoffActive && faceoffPairNames.length === 2){
+    faceoffHTML = `
+      <div class="faceoff-card" role="status" aria-live="polite">
+        <div class="faceoff-eyebrow">Azken Duelo Finala</div>
+        <div class="faceoff-duel">
+          <div class="faceoff-contender">${faceoffPairNames[0]}</div>
+          <div class="faceoff-vs">vs</div>
+          <div class="faceoff-contender">${faceoffPairNames[1]}</div>
+        </div>
+        <div class="faceoff-status">Calculando el veredicto final...</div>
+        <div class="faceoff-progress"><div class="faceoff-progress-bar"></div></div>
       </div>
     `;
   }
 
   let bannerHTML = "";
   if(topTwoRevealed && total > 0){
-    const winnerName = liveRankingData[0].name;
-    if(activeResultsTab === "pintxoa"){
-      bannerHTML = `
-        <div class="winner-banner-box">
-          <h3>ZORIONAK ${winnerName.toUpperCase()}!</h3>
-          <p>Gabonetako Sari Nagusia VI. edizioaren irabazlea!</p>
+    const winner = liveRankingData[0];
+    const runnerUp = liveRankingData[1];
+    const diff = winner.score - runnerUp.score;
+    const diffText = diff === 0
+      ? "Empate en lo más alto"
+      : `+${diff} ${diff === 1 ? "punto" : "puntos"} sobre el 2.º`;
+
+    const subtitleText = activeResultsTab === "pintxoa"
+      ? "Gabonetako Sari Nagusia VI. edizioaren irabazlea!"
+      : "Presentazio hoberenaren irabazlea!";
+
+    bannerHTML = `
+      <div class="winner-banner-box">
+        <div class="winner-crown">Txapelduna · VI. Edizioa</div>
+        <h3>ZORIONAK ${winner.name.toUpperCase()}!</h3>
+        <p>${subtitleText}</p>
+        <div class="winner-stats">
+          <span>${winner.score} puntos</span>
+          <span class="sep">•</span>
+          <span>${diffText}</span>
         </div>
-      `;
-    } else {
-      bannerHTML = `
-        <div class="winner-banner-box">
-          <h3>ZORIONAK ${winnerName.toUpperCase()}!</h3>
-          <p>Presentazio hoberenaren irabazlea!</p>
+        <div>
+          <button class="replay-confetti-btn" id="replayConfettiBtn" type="button">Lanzar confeti</button>
         </div>
-      `;
-    }
+      </div>
+    `;
   }
 
   let tableHTML = `
@@ -1632,16 +1797,22 @@ function renderLiveResultsTable(){
   });
 
   tableHTML += `</tbody></table>`;
-  contentEl.innerHTML = bannerHTML + tableHTML + controlsHTML;
+  contentEl.innerHTML = faceoffHTML + bannerHTML + tableHTML + controlsHTML;
 
   const nextBtn = document.getElementById("revealNextBtn");
   if(nextBtn){
     nextBtn.addEventListener("click", revealNextPosition);
   }
 
-  if(topTwoRevealed && activeResultsTab === "pintxoa" && !winnerCelebrated){
+  const replayBtn = document.getElementById("replayConfettiBtn");
+  if(replayBtn){
+    replayBtn.addEventListener("click", launchGoldConfetti);
+  }
+
+  if(topTwoRevealed && !winnerCelebrated){
     winnerCelebrated = true;
-    showFireworks();
+    document.body.classList.add("ceremony-active");
+    launchGoldConfetti();
   }
 }
 
@@ -1658,13 +1829,15 @@ function updateResultsTabButtons(){
 }
 
 function loadResultsForActiveTab(){
-  hideFireworks();
+  clearCeremonyEffects();
   updateResultsTabButtons();
 
   const { votesCount, ranking } = computeRankingForTab(activeResultsTab);
   liveRankingData = ranking;
   revealedIndices = new Set();
   winnerCelebrated = false;
+  isFinalFaceoffActive = false;
+  faceoffPairNames = [];
 
   document.getElementById("resultsVotesCount").textContent =
     `Votos registrados: ${votesCount} de ${voters.length}`;
